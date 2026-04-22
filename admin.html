@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InternFlow — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f3f6f3;--surface:#ffffff;--surface2:#f0f4f0;--surface3:#e6ebe6;
+  --border:#d4ddd4;--accent:#22c55e;--accent2:#ef4444;--accent3:#6c63ff;--accent4:#f59e0b;
+  --text:#1a2e1a;--muted:#6b8a6b;--muted2:#4a6a4a;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.sidebar-logo{padding:0 24px 24px;border-bottom:1px solid var(--border)}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),#4ade80);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;margin-bottom:10px;color:#0a0f0a}
+.sidebar-logo h2{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;letter-spacing:-0.3px}
+.sidebar-logo p{color:var(--muted);font-size:11px;margin-top:2px}
+.nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:all 0.2s;color:var(--muted2);font-size:14px;font-weight:400;border:none;background:transparent;width:100%;text-align:left}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(34,197,94,0.15);color:var(--accent)}
+.badge-count{margin-left:auto;background:var(--accent2);color:#fff;font-size:10px;padding:2px 6px;border-radius:20px;font-weight:500}
+.badge-green{margin-left:auto;background:rgba(34,197,94,0.2);color:var(--accent);font-size:10px;padding:2px 6px;border-radius:20px;font-weight:500}
+.sidebar-footer{padding:16px 24px;border-top:1px solid var(--border)}
+.admin-tag{display:flex;align-items:center;gap:10px}
+.admin-avatar{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4ade80);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#0a0f0a}
+.admin-info p:first-child{font-size:13px;font-weight:500}
+.admin-info p:last-child{font-size:11px;color:var(--muted);margin-top:1px}
+.logout-btn{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:6px;transition:color 0.2s}
+.logout-btn:hover{color:var(--accent2)}
+.main{margin-left:240px;flex:1;padding:28px;min-height:100vh}
+.page{display:none}.page.active{display:block;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.page-header h1{font-family:'Syne',sans-serif;font-weight:700;font-size:22px}
+.page-header p{color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-32{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 14px 0 60px;opacity:0.1}
+.stat-card.green::before{background:var(--accent)}.stat-card.pink::before{background:var(--accent2)}.stat-card.purple::before{background:var(--accent3)}.stat-card.amber::before{background:var(--accent4)}
+.stat-label{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:8px}
+.stat-value{font-family:'Syne',sans-serif;font-size:26px;font-weight:700}
+.stat-value.green{color:var(--accent)}.stat-value.pink{color:var(--accent2)}.stat-value.purple{color:var(--accent3)}.stat-value.amber{color:var(--accent4)}
+.stat-change{font-size:12px;color:var(--muted);margin-top:4px}.stat-change span{color:var(--accent)}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-header h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.toolbar{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.search-box{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0 12px;min-width:200px}
+.search-box svg{width:15px;height:15px;color:var(--muted);flex-shrink:0}
+.search-box input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 0}
+.search-box input::placeholder{color:var(--muted)}
+.filter-btn{padding:10px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--muted2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.filter-btn.active,.filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+.intern-table{width:100%;border-collapse:collapse}
+.intern-table th{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0.5px;text-transform:uppercase;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.intern-table td{padding:12px;font-size:14px;border-bottom:1px solid rgba(37,48,37,0.5);vertical-align:middle}
+.intern-table tr:last-child td{border-bottom:none}
+.intern-table tr:hover td{background:var(--surface2)}
+.intern-name-cell{display:flex;align-items:center;gap:10px}
+.intern-avatar{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.status-active{background:rgba(34,197,94,0.12);color:var(--accent)}
+.status-pending{background:rgba(251,191,36,0.12);color:var(--accent4)}
+.status-submitted{background:rgba(108,99,255,0.15);color:var(--accent3)}
+.status-approved{background:rgba(34,197,94,0.12);color:var(--accent)}
+.status-rejected{background:rgba(255,101,132,0.1);color:var(--accent2)}
+.status-inactive{background:rgba(255,101,132,0.1);color:var(--accent2)}
+.perf-bar{height:5px;background:var(--surface3);border-radius:10px;width:80px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+.perf-fill{height:100%;border-radius:10px}
+.progress-wrap{margin:8px 0}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.progress-bar-full{height:6px;background:var(--surface3);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;border-radius:10px}
+.fill-green{background:linear-gradient(90deg,#22c55e,#4ade80)}.fill-purple{background:linear-gradient(90deg,#6c63ff,#9b8dff)}.fill-amber{background:linear-gradient(90deg,#f59e0b,#fbbf24)}.fill-pink{background:linear-gradient(90deg,#ff6584,#ff8fa3)}
+/* Buttons */
+.btn{padding:8px 18px;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#4ade80);color:#0a0f0a}.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-danger{background:rgba(255,101,132,0.15);color:var(--accent2);border:1px solid rgba(255,101,132,0.3)}.btn-danger:hover{background:rgba(255,101,132,0.25)}
+.btn-purple{background:rgba(108,99,255,0.15);color:var(--accent3);border:1px solid rgba(108,99,255,0.3)}.btn-purple:hover{background:rgba(108,99,255,0.25)}
+.btn-small{padding:5px 12px;font-size:12px;border-radius:8px}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:100%;max-width:600px;padding:28px;position:relative;animation:slideUp 0.3s ease;max-height:90vh;overflow-y:auto}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-close{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+.modal-close:hover{color:var(--accent2)}
+.modal h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:20px}
+.form-field{margin-bottom:16px}
+.form-field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;letter-spacing:0.3px;text-transform:uppercase}
+.form-field input,.form-field select,.form-field textarea{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border 0.2s}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--accent)}
+.form-field textarea{resize:vertical;min-height:80px}
+.form-field select option{background:var(--surface);color:var(--text)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Message thread */
+.msg-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;transition:all 0.2s}
+.msg-card:hover{border-color:var(--accent)}
+.msg-card.unread{border-left:3px solid var(--accent3)}
+.msg-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.msg-subject{font-weight:600;font-size:14px;flex:1}
+.msg-time{font-size:11px;color:var(--muted)}
+.msg-body{font-size:13px;color:var(--muted2);line-height:1.5}
+.msg-reply-box{background:var(--surface3);border-radius:10px;padding:12px;margin-top:10px;border-left:3px solid var(--accent)}
+.msg-reply-box p:first-child{font-size:11px;color:var(--accent);margin-bottom:4px;font-weight:600}
+/* Task card */
+.task-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;transition:all 0.2s}
+.task-card:hover{border-color:var(--accent)}
+.task-card-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.task-card-title{font-weight:600;font-size:14px;flex:1}
+.task-card-body{font-size:13px;color:var(--muted2);line-height:1.5;margin-bottom:10px}
+.task-card-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.tag-purple{background:rgba(108,99,255,0.15);color:var(--accent3)}
+.tag-green{background:rgba(34,197,94,0.12);color:var(--accent)}
+.tag-amber{background:rgba(251,191,36,0.12);color:var(--accent4)}
+.tag-pink{background:rgba(255,101,132,0.12);color:var(--accent2)}
+/* Report section */
+.report-section{background:var(--surface3);border-radius:10px;padding:14px;margin-top:10px;border-left:3px solid var(--accent3)}
+.report-section h4{font-size:12px;color:var(--accent3);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.report-section p{font-size:13px;color:var(--muted2);line-height:1.6}
+.feedback-section{background:var(--surface3);border-radius:10px;padding:14px;margin-top:8px;border-left:3px solid var(--accent)}
+.feedback-section h4{font-size:12px;color:var(--accent);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+/* Detail overlay (intern) */
+.detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px}
+.detail-overlay.open{display:flex}
+.detail-panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:100%;max-width:860px;padding:28px;position:relative;animation:slideUp 0.3s ease;margin:auto}
+.close-btn{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px}
+.close-btn:hover{color:var(--accent2)}
+.detail-hero{display:flex;align-items:center;gap:20px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.detail-avatar{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:22px;flex-shrink:0}
+.detail-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.detail-sub{color:var(--muted2);font-size:13px;margin-top:3px}
+.detail-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.detail-badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;background:rgba(34,197,94,0.12);color:var(--accent)}
+.detail-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-left:auto}
+.d-stat{text-align:center}.d-stat .val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}.d-stat .lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.toast{position:fixed;bottom:30px;right:30px;background:var(--accent);color:#0a0f0a;padding:14px 24px;border-radius:12px;font-weight:600;font-size:14px;z-index:999;display:none;animation:slideUp 0.3s ease;box-shadow:0 8px 30px rgba(34,197,94,0.4)}
+/* Biometric Attendance */
+.bio-feed{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:6px}
+.bio-feed::-webkit-scrollbar{width:4px}.bio-feed::-webkit-scrollbar-track{background:var(--surface2);border-radius:10px}.bio-feed::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+.bio-entry{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface2);border-radius:12px;border-left:3px solid var(--accent);transition:all 0.3s}
+.bio-entry.absent{border-left-color:var(--accent2)}.bio-entry.late{border-left-color:var(--accent4)}
+.bio-entry .bio-avatar{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.bio-entry .bio-info{flex:1}.bio-entry .bio-name{font-size:14px;font-weight:500}
+.bio-entry .bio-meta{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bio-entry .bio-time{font-size:12px;font-weight:600;color:var(--muted2);text-align:right}
+.bio-entry .bio-device{font-size:10px;color:var(--muted);margin-top:1px;text-align:right}
+.live-dot{display:inline-block;width:8px;height:8px;background:#22c55e;border-radius:50%;margin-right:6px;animation:livePulse 1.5s infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.5)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+.device-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.device-icon{font-size:28px;margin-bottom:8px}.device-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.device-status{font-size:11px;color:var(--accent);display:flex;align-items:center;justify-content:center;gap:4px}
+.device-status .online-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:livePulse 1.5s infinite}
+.device-scans{font-size:11px;color:var(--muted);margin-top:4px}
+.att-tabs{display:flex;gap:6px;margin-bottom:16px;background:var(--surface2);padding:4px;border-radius:10px;flex-wrap:wrap}
+.att-tab{padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--muted2);font-family:'DM Sans',sans-serif;transition:all 0.2s;font-weight:400}
+.att-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.att-table{width:100%;border-collapse:collapse}
+.att-table th{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0.5px;text-transform:uppercase;padding:10px;text-align:left;border-bottom:1px solid var(--border)}
+.att-table td{padding:10px;font-size:13px;border-bottom:1px solid rgba(37,48,37,0.4);vertical-align:middle}
+.att-table tr:last-child td{border-bottom:none}
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.month-header-cell{font-size:10px;color:var(--muted);text-align:center;padding:4px;font-weight:600}
+.month-cell{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;transition:transform 0.15s}
+.month-cell:hover{transform:scale(1.08)}
+.month-cell.present{background:rgba(34,197,94,0.25);color:var(--accent)}
+.month-cell.absent{background:rgba(255,101,132,0.2);color:var(--accent2)}
+.month-cell.late{background:rgba(251,191,36,0.2);color:var(--accent4)}
+.month-cell.weekend{background:var(--surface3);color:var(--muted)}
+.month-cell.today{background:var(--accent);color:#0a0f0a;font-weight:700}
+.month-cell.future{background:var(--surface2);color:rgba(255,255,255,0.15)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.bio-entry.new{animation:slideIn 0.4s ease}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-mark">A</div><h2>InternFlow</h2><p>Admin Portal</p></div>
+  <nav class="nav">
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('interns',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Intern Details<span class="badge-count">8</span>
+    </button>
+    <button class="nav-item" onclick="showPage('tasks',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Task Manager<span class="badge-count" id="navTaskBadge">0</span>
+    </button>
+    <button class="nav-item" onclick="showPage('messages',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages<span class="badge-count" id="navMsgBadge">0</span>
+    </button>
+    <button class="nav-item" onclick="showPage('attendance',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Attendance
+    </button>
+    <button class="nav-item" onclick="showPage('progress',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progress Overview
+    </button>
+  </nav>
+  <div class="sidebar-footer"><div class="admin-tag"><div class="admin-avatar">AD</div><div class="admin-info"><p>Admin User</p><p>Super Admin</p></div>
+    <button class="logout-btn" onclick="window.location.href='login.html'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+  </div></div>
+</aside>
+
+<main class="main">
+<!-- ═══ DASHBOARD ═══ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header"><div><h1>Admin Dashboard</h1><p id="dashSub">Overview of all intern activity</p></div></div>
+  <div class="grid-4">
+    <div class="stat-card green"><div class="stat-label">Total Interns</div><div class="stat-value green">8</div><div class="stat-change"><span>8</span> active</div></div>
+    <div class="stat-card purple"><div class="stat-label">Avg Performance</div><div class="stat-value purple" id="dashPerf">--</div><div class="stat-change"><span>↑ 4%</span> this week</div></div>
+    <div class="stat-card amber"><div class="stat-label">Reports Pending</div><div class="stat-value amber" id="dashReports">--</div><div class="stat-change">Need your review</div></div>
+    <div class="stat-card pink"><div class="stat-label">Unread Messages</div><div class="stat-value pink" id="dashMsgs">--</div><div class="stat-change">From interns</div></div>
+  </div>
+  <div class="grid-32">
+    <div class="card"><div class="section-header"><h3>Batch Performance</h3></div><div style="position:relative;height:200px"><canvas id="batchChart"></canvas></div></div>
+    <div class="card"><div class="section-header"><h3>Department Split</h3></div><div style="position:relative;height:200px"><canvas id="deptChart"></canvas></div></div>
+  </div>
+  <div class="card"><div class="section-header"><h3>⚡ Recent Activity</h3></div><div id="recentActivity"></div></div>
+</div>
+
+<!-- ═══ INTERN DETAILS ═══ -->
+<div class="page" id="page-interns">
+  <div class="page-header"><div><h1>Intern Details</h1><p>View profile, performance & attendance for each intern</p></div></div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search intern..." oninput="filterInterns(this.value)"/></div>
+    </div>
+    <table class="intern-table"><thead><tr><th>Intern</th><th>Dept</th><th>Performance</th><th>Tasks</th><th>Status</th><th>Action</th></tr></thead><tbody id="internTbody"></tbody></table>
+  </div>
+</div>
+
+<!-- ═══ TASK MANAGER ═══ -->
+<div class="page" id="page-tasks">
+  <div class="page-header"><div><h1>📋 Task Manager</h1><p>Assign tasks, review reports & give feedback</p></div>
+    <button class="btn btn-primary" onclick="openAssignModal()">+ Assign New Task</button>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card green"><div class="stat-label">Total Assigned</div><div class="stat-value green" id="tmTotal">0</div></div>
+    <div class="stat-card amber"><div class="stat-label">Pending</div><div class="stat-value amber" id="tmPending">0</div></div>
+    <div class="stat-card purple"><div class="stat-label">Submitted</div><div class="stat-value purple" id="tmSubmitted">0</div></div>
+    <div class="stat-card green"><div class="stat-label">Approved</div><div class="stat-value green" id="tmApproved">0</div></div>
+  </div>
+  <div class="toolbar">
+    <button class="filter-btn active" onclick="filterTasks('all',this)">All Tasks</button>
+    <button class="filter-btn" onclick="filterTasks('pending',this)">Pending</button>
+    <button class="filter-btn" onclick="filterTasks('inprogress',this)">In Progress</button>
+    <button class="filter-btn" onclick="filterTasks('submitted',this)">📄 Submitted</button>
+    <button class="filter-btn" onclick="filterTasks('approved',this)">✅ Approved</button>
+    <button class="filter-btn" onclick="filterTasks('rejected',this)">❌ Rejected</button>
+  </div>
+  <div id="tasksList"></div>
+</div>
+
+<!-- ═══ MESSAGES ═══ -->
+<div class="page" id="page-messages">
+  <div class="page-header"><div><h1>💬 Intern Messages</h1><p>View queries from interns and reply</p></div></div>
+  <div class="grid-3">
+    <div class="stat-card purple"><div class="stat-label">Total Messages</div><div class="stat-value purple" id="msgTotal">0</div></div>
+    <div class="stat-card pink"><div class="stat-label">Unreplied</div><div class="stat-value pink" id="msgUnreplied">0</div></div>
+    <div class="stat-card green"><div class="stat-label">Replied</div><div class="stat-value green" id="msgReplied">0</div></div>
+  </div>
+  <div id="messagesList"></div>
+</div>
+
+<!-- ═══ ATTENDANCE (AI BIOMETRIC) ═══ -->
+<div class="page" id="page-attendance">
+  <div class="page-header"><div><h1>🔒 AI Biometric Attendance</h1><p>Automated attendance powered by biometric verification & AI face recognition</p></div></div>
+
+  <!-- Biometric Devices -->
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="device-card"><div class="device-icon">📷</div><div class="device-name">Face Recognition Cam</div><div class="device-status"><span class="online-dot"></span> Online</div><div class="device-scans" id="devCamScans">-- scans today</div></div>
+    <div class="device-card"><div class="device-icon">🖐️</div><div class="device-name">Fingerprint Scanner</div><div class="device-status"><span class="online-dot"></span> Online</div><div class="device-scans" id="devFpScans">-- scans today</div></div>
+    <div class="device-card"><div class="device-icon">🪪</div><div class="device-name">RFID Card Reader</div><div class="device-status"><span class="online-dot"></span> Online</div><div class="device-scans" id="devRfidScans">-- scans today</div></div>
+    <div class="device-card"><div class="device-icon">🤖</div><div class="device-name">AI Verification Engine</div><div class="device-status"><span class="online-dot"></span> Active</div><div class="device-scans">Confidence: 99.7%</div></div>
+  </div>
+
+  <!-- Today Stats -->
+  <div class="grid-4">
+    <div class="stat-card green"><div class="stat-label">Present Today</div><div class="stat-value green" id="attPresent">0</div><div class="stat-change" id="attPresentSub">out of 8</div></div>
+    <div class="stat-card pink"><div class="stat-label">Absent Today</div><div class="stat-value pink" id="attAbsent">0</div><div class="stat-change" id="attAbsentNames">--</div></div>
+    <div class="stat-card amber"><div class="stat-label">Late Arrivals</div><div class="stat-value amber" id="attLate">0</div><div class="stat-change" id="attLateNames">--</div></div>
+    <div class="stat-card purple"><div class="stat-label">Avg This Month</div><div class="stat-value purple" id="attMonthAvg">0%</div><div class="stat-change" id="attMonthLabel">--</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="att-tabs">
+    <button class="att-tab active" onclick="switchAttTab('live',this)"><span class="live-dot" style="width:5px;height:5px;margin-right:4px"></span>Live Feed</button>
+    <button class="att-tab" onclick="switchAttTab('log',this)">Today's Log</button>
+    <button class="att-tab" onclick="switchAttTab('monthly',this)">Monthly View</button>
+    <button class="att-tab" onclick="switchAttTab('analytics',this)">Analytics</button>
+  </div>
+
+  <div class="att-content" id="attTab-live">
+    <div class="card"><div class="section-header"><h3><span class="live-dot"></span>Real-Time Biometric Scan Feed</h3><span style="font-size:11px;color:var(--muted)" id="liveFeedTime">Listening...</span></div><div class="bio-feed" id="bioLiveFeed"></div></div>
+  </div>
+  <div class="att-content" id="attTab-log" style="display:none">
+    <div class="card"><div class="section-header"><h3>📋 Today's Full Attendance Log — AI Verified</h3></div>
+      <table class="att-table"><thead><tr><th>Intern</th><th>Status</th><th>Check-In</th><th>Check-Out</th><th>Method</th><th>AI Confidence</th><th>Device</th></tr></thead><tbody id="attLogBody"></tbody></table>
+    </div>
+  </div>
+  <div class="att-content" id="attTab-monthly" style="display:none">
+    <div class="card"><div class="section-header"><h3 id="monthCalTitle">Monthly Attendance</h3></div><div id="monthlyCalendars"></div></div>
+  </div>
+  <div class="att-content" id="attTab-analytics" style="display:none">
+    <div class="grid-2">
+      <div class="card"><div class="section-header"><h3>Attendance by Intern</h3></div><div style="position:relative;height:220px"><canvas id="attChart"></canvas></div></div>
+      <div class="card"><div class="section-header"><h3>Weekly Trend</h3></div><div style="position:relative;height:220px"><canvas id="attWeeklyChart"></canvas></div></div>
+    </div>
+    <div class="card"><div class="section-header"><h3>🤖 AI Attendance Insights</h3></div><div id="aiAttInsights"></div></div>
+  </div>
+</div>
+
+<!-- ═══ PROGRESS ═══ -->
+<div class="page" id="page-progress">
+  <div class="page-header"><div><h1>Progress Overview</h1><p>Performance insights across all interns</p></div></div>
+  <div class="grid-2">
+    <div class="card"><div class="section-header"><h3>Weekly Task Completion</h3></div><div style="position:relative;height:200px"><canvas id="taskTrendChart"></canvas></div></div>
+    <div class="card"><div class="section-header"><h3>Performance Distribution</h3></div><div style="position:relative;height:200px"><canvas id="perfDistChart"></canvas></div></div>
+  </div>
+  <div class="card"><div class="section-header"><h3>Skill Comparison</h3></div><div style="position:relative;height:220px"><canvas id="skillCompChart"></canvas></div></div>
+</div>
+</main>
+
+<!-- Assign Task Modal -->
+<div class="modal-overlay" id="assignModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('assignModal')">✕</button>
+    <h2>📋 Assign New Task</h2>
+    <div class="form-field"><label>Task Title</label><input id="atTitle" placeholder="e.g. Build login page"/></div>
+    <div class="form-field"><label>Description</label><textarea id="atDesc" placeholder="Describe the task in detail..."></textarea></div>
+    <div class="form-row">
+      <div class="form-field"><label>Assign To</label><select id="atAssignee"></select></div>
+      <div class="form-field"><label>Category</label><select id="atCategory"><option value="Frontend">Frontend</option><option value="Backend">Backend</option><option value="UI/UX">UI/UX</option><option value="Testing">Testing</option><option value="DevOps">DevOps</option><option value="Meeting">Meeting</option><option value="Research">Research</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Priority</label><select id="atPriority"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+      <div class="form-field"><label>Due Date</label><input type="date" id="atDueDate"/></div>
+    </div>
+    <button class="btn btn-primary" onclick="assignTask()" style="width:100%;padding:12px;font-size:15px;font-weight:700;font-family:'Syne',sans-serif">Assign Task</button>
+  </div>
+</div>
+
+<!-- Review Report Modal -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('reviewModal')">✕</button>
+    <h2>📝 Review Report</h2>
+    <div id="reviewContent"></div>
+    <div class="form-field" style="margin-top:16px"><label>Your Feedback / Suggestions</label><textarea id="reviewFeedback" placeholder="Write your feedback here..."></textarea></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="submitReview('approved')" style="flex:1;padding:12px;font-weight:700;font-family:'Syne',sans-serif">✅ Approve</button>
+      <button class="btn btn-danger" onclick="submitReview('rejected')" style="flex:1;padding:12px;font-weight:700;font-family:'Syne',sans-serif">❌ Reject & Suggest Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="modal-overlay" id="replyModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('replyModal')">✕</button>
+    <h2>💬 Reply to Intern</h2>
+    <div id="replyContent"></div>
+    <div class="form-field" style="margin-top:16px"><label>Your Reply</label><textarea id="replyText" placeholder="Type your reply..."></textarea></div>
+    <button class="btn btn-primary" onclick="sendReply()" style="width:100%;padding:12px;font-weight:700;font-family:'Syne',sans-serif">Send Reply</button>
+  </div>
+</div>
+
+<!-- Intern Detail Overlay -->
+<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetailPanel()">
+  <div class="detail-panel"><button class="close-btn" onclick="closeDetailPanel()">✕</button><div id="detailContent"></div></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════
+   DATA & INITIALIZATION
+═══════════════════════════════════ */
+const interns=[
+  {id:1,name:'Aryan Raj',initials:'AR',dept:'Frontend',color:'#6c63ff',bg:'rgba(108,99,255,0.2)',attendance:92,perf:78,tasks:{done:18,total:25},status:'active',college:'Anna University',skills:{react:85,node:68,ui:74,comm:90},email:'aryan.raj@company.com'},
+  {id:2,name:'Priya Sharma',initials:'PS',dept:'Backend',color:'#ff6584',bg:'rgba(255,101,132,0.2)',attendance:96,perf:85,tasks:{done:22,total:28},status:'active',college:'IIT Bombay',skills:{react:40,node:82,ui:55,comm:70},email:'priya.sharma@company.com'},
+  {id:3,name:'Rahul Kumar',initials:'RK',dept:'Data Science',color:'#fbbf24',bg:'rgba(251,191,36,0.2)',attendance:88,perf:72,tasks:{done:15,total:22},status:'active',college:'IIIT Bangalore',skills:{react:70,node:35,ui:92,comm:85},email:'rahul.kumar@company.com'},
+  {id:4,name:'Sneha Patel',initials:'SP',dept:'UI/UX',color:'#22c55e',bg:'rgba(34,197,94,0.2)',attendance:95,perf:88,tasks:{done:20,total:24},status:'active',college:'NID Ahmedabad',skills:{react:55,node:60,ui:65,comm:78},email:'sneha.patel@company.com'},
+  {id:5,name:'Vikram Singh',initials:'VS',dept:'DevOps',color:'#a78bfa',bg:'rgba(167,139,250,0.2)',attendance:85,perf:70,tasks:{done:14,total:20},status:'active',college:'DTU Delhi',skills:{react:30,node:70,ui:40,comm:60},email:'vikram.singh@company.com'},
+  {id:6,name:'Ananya Nair',initials:'AN',dept:'QA',color:'#38bdf8',bg:'rgba(56,189,248,0.2)',attendance:93,perf:82,tasks:{done:19,total:23},status:'active',college:'CUSAT Kochi',skills:{react:88,node:55,ui:80,comm:92},email:'ananya.nair@company.com'},
+  {id:7,name:'Karthik M',initials:'KM',dept:'Mobile Dev',color:'#f97316',bg:'rgba(249,115,22,0.2)',attendance:90,perf:76,tasks:{done:16,total:21},status:'active',college:'JNTU Hyderabad',skills:{react:45,node:78,ui:50,comm:75},email:'karthik.m@company.com'},
+  {id:8,name:'Divya Reddy',initials:'DR',dept:'Full Stack',color:'#ec4899',bg:'rgba(236,72,153,0.2)',attendance:94,perf:84,tasks:{done:21,total:26},status:'active',college:'MIT Pune',skills:{react:60,node:40,ui:88,comm:82},email:'divya.reddy@company.com'},
+];
+
+function getInternByEmail(email){return interns.find(i=>i.email===email);}
+function getInternById(id){return interns.find(i=>i.id===id);}
+function formatDate(d){return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+/* ─── SEED DATA — uses version key to force fresh load ─── */
+const SEED_VERSION = 'v3';
+function seedData(){
+  if(localStorage.getItem('ifSeedVersion') === SEED_VERSION) return;
+  // Clear old data
+  localStorage.removeItem('ifTasks');localStorage.removeItem('ifMessages');localStorage.removeItem('ifNotifications');localStorage.removeItem('ifTasksSeeded');
+  const now=new Date();
+  const tasks=[
+    {id:1,title:'Design login page wireframe',description:'Create a detailed wireframe for the login page with both intern and admin views. Include form fields, validation states and responsive layouts.',assignedTo:'aryan.raj@company.com',category:'UI/UX',priority:'high',dueDate:new Date(now.getTime()-2*86400000).toISOString().split('T')[0],status:'approved',createdAt:new Date(now.getTime()-10*86400000).toISOString(),report:'Completed the wireframe using Figma. Created desktop and mobile versions with all form states. Link: figma.com/file/login-wireframe',reportDate:new Date(now.getTime()-3*86400000).toISOString(),adminFeedback:'Excellent work Aryan! The wireframe is comprehensive and well thought out. Approved.',adminFeedbackDate:new Date(now.getTime()-2*86400000).toISOString()},
+    {id:2,title:'Implement REST API for user auth',description:'Build the authentication API endpoints: /login, /register, /logout. Use JWT tokens and proper error handling.',assignedTo:'priya.sharma@company.com',category:'Backend',priority:'high',dueDate:new Date(now.getTime()-1*86400000).toISOString().split('T')[0],status:'submitted',createdAt:new Date(now.getTime()-8*86400000).toISOString(),report:'Implemented all 3 endpoints with JWT tokens. Added rate limiting and input validation. All tests pass. PR #42 ready for review.',reportDate:new Date(now.getTime()-1*86400000).toISOString(),adminFeedback:null,adminFeedbackDate:null},
+    {id:3,title:'Write unit tests for dashboard',description:'Create comprehensive unit tests for all dashboard components. Target 80%+ code coverage.',assignedTo:'ananya.nair@company.com',category:'Testing',priority:'medium',dueDate:new Date(now.getTime()+2*86400000).toISOString().split('T')[0],status:'inprogress',createdAt:new Date(now.getTime()-5*86400000).toISOString(),report:null,reportDate:null,adminFeedback:null,adminFeedbackDate:null},
+    {id:4,title:'Setup CI/CD pipeline',description:'Configure GitHub Actions for automated testing, building and deployment. Include staging and production environments.',assignedTo:'vikram.singh@company.com',category:'DevOps',priority:'high',dueDate:new Date(now.getTime()+1*86400000).toISOString().split('T')[0],status:'submitted',createdAt:new Date(now.getTime()-6*86400000).toISOString(),report:'Pipeline configured with 3 stages: test, build, deploy. Added Slack notifications for failures. Documentation in README.md updated.',reportDate:now.toISOString(),adminFeedback:null,adminFeedbackDate:null},
+    {id:5,title:'Create data visualization dashboard',description:'Build interactive charts for intern performance metrics using Chart.js. Include filters for date range and department.',assignedTo:'rahul.kumar@company.com',category:'Frontend',priority:'medium',dueDate:new Date(now.getTime()+3*86400000).toISOString().split('T')[0],status:'pending',createdAt:new Date(now.getTime()-3*86400000).toISOString(),report:null,reportDate:null,adminFeedback:null,adminFeedbackDate:null},
+    {id:6,title:'Design mobile app screens',description:'Create UI designs for the InternFlow mobile app. Include at least 8 screens: login, dashboard, profile, tasks, attendance, progress, messages, settings.',assignedTo:'sneha.patel@company.com',category:'UI/UX',priority:'medium',dueDate:new Date(now.getTime()+4*86400000).toISOString().split('T')[0],status:'inprogress',createdAt:new Date(now.getTime()-4*86400000).toISOString(),report:null,reportDate:null,adminFeedback:null,adminFeedbackDate:null},
+    {id:7,title:'Build Flutter notification module',description:'Implement push notifications for task deadlines and meeting reminders in the Flutter app.',assignedTo:'karthik.m@company.com',category:'Frontend',priority:'low',dueDate:new Date(now.getTime()+5*86400000).toISOString().split('T')[0],status:'pending',createdAt:new Date(now.getTime()-2*86400000).toISOString(),report:null,reportDate:null,adminFeedback:null,adminFeedbackDate:null},
+    {id:8,title:'API integration for attendance',description:'Integrate the biometric attendance API with the frontend dashboard. Show real-time check-in/out data.',assignedTo:'divya.reddy@company.com',category:'Backend',priority:'high',dueDate:new Date(now.getTime()+1*86400000).toISOString().split('T')[0],status:'submitted',createdAt:new Date(now.getTime()-7*86400000).toISOString(),report:'Integrated all attendance endpoints. Added WebSocket for real-time updates. Loading states and error handling implemented. Screenshots attached in PR #38.',reportDate:new Date(now.getTime()-0.5*86400000).toISOString(),adminFeedback:null,adminFeedbackDate:null},
+    {id:9,title:'Code review meeting preparation',description:'Prepare a presentation of your work for the weekly code review meeting. Include demos and architecture decisions.',assignedTo:'aryan.raj@company.com',category:'Meeting',priority:'medium',dueDate:new Date(now.getTime()+1*86400000).toISOString().split('T')[0],status:'pending',createdAt:new Date(now.getTime()-1*86400000).toISOString(),report:null,reportDate:null,adminFeedback:null,adminFeedbackDate:null},
+    {id:10,title:'Database optimization',description:'Analyze slow queries and optimize database indexes. Target: reduce avg query time by 40%.',assignedTo:'priya.sharma@company.com',category:'Backend',priority:'high',dueDate:new Date(now.getTime()+2*86400000).toISOString().split('T')[0],status:'inprogress',createdAt:new Date(now.getTime()-3*86400000).toISOString(),report:null,reportDate:null,adminFeedback:null,adminFeedbackDate:null},
+  ];
+  const messages=[
+    {id:1,from:'aryan.raj@company.com',subject:'Doubt about authentication flow',message:'Hi Admin, I\'m confused about the OAuth2 flow for the login page. Should we use Authorization Code or Implicit grant type? Also, do we need refresh tokens?',reply:'Good question Aryan! Use Authorization Code flow with PKCE for better security. Yes, implement refresh tokens with a 7-day expiry. Check the RFC 6749 specification for reference.',replyDate:new Date(now.getTime()-2*86400000).toISOString(),createdAt:new Date(now.getTime()-3*86400000).toISOString(),read:true},
+    {id:2,from:'priya.sharma@company.com',subject:'Need access to staging database',message:'Hi, I need read access to the staging PostgreSQL database for the optimization task. Can you please share the credentials or add my SSH key?',reply:null,replyDate:null,createdAt:new Date(now.getTime()-1*86400000).toISOString(),read:false},
+    {id:3,from:'vikram.singh@company.com',subject:'Docker image size concern',message:'The production Docker image is 2.3GB. I\'ve tried multi-stage builds but it\'s still large. Should I switch to Alpine base or try distroless images? What\'s our deployment target?',reply:null,replyDate:null,createdAt:new Date(now.getTime()-0.5*86400000).toISOString(),read:false},
+    {id:4,from:'sneha.patel@company.com',subject:'Design system color palette',message:'I\'ve created two color palette options for the mobile app. Option A uses our existing brand colors, Option B is a refreshed modern palette. Which direction should I go? I\'ve attached both in the shared drive.',reply:'Great initiative Sneha! Go with Option B but keep our primary green (#22c55e) as the accent. The modern palette will give the app a fresh feel. Show me the updated designs in our 1-on-1.',replyDate:new Date(now.getTime()-1*86400000).toISOString(),createdAt:new Date(now.getTime()-2*86400000).toISOString(),read:true},
+  ];
+  const notifications=[
+    {id:1,internEmail:'aryan.raj@company.com',type:'deadline',title:'⏰ Task Deadline Tomorrow',message:'Your task "Code review meeting preparation" is due tomorrow. Make sure to submit it on time!',createdAt:now.toISOString(),read:false},
+    {id:2,internEmail:'divya.reddy@company.com',type:'deadline',title:'⏰ Task Due Tomorrow',message:'Your task "API integration for attendance" deadline is tomorrow. Submit your report soon!',createdAt:now.toISOString(),read:false},
+    {id:3,internEmail:'vikram.singh@company.com',type:'deadline',title:'⏰ Task Due Tomorrow',message:'Your task "Setup CI/CD pipeline" is due tomorrow. Complete and submit ASAP!',createdAt:now.toISOString(),read:false},
+    {id:4,internEmail:'aryan.raj@company.com',type:'approval',title:'✅ Task Approved!',message:'Your task "Design login page wireframe" has been approved by admin. Great work!',createdAt:new Date(now.getTime()-2*86400000).toISOString(),read:true},
+    {id:5,internEmail:'priya.sharma@company.com',type:'meeting',title:'📅 Weekly Code Review Meeting',message:'Reminder: Weekly code review meeting is scheduled for tomorrow at 10:00 AM. Please prepare your updates.',createdAt:now.toISOString(),read:false},
+  ];
+  localStorage.setItem('ifTasks',JSON.stringify(tasks));
+  localStorage.setItem('ifMessages',JSON.stringify(messages));
+  localStorage.setItem('ifNotifications',JSON.stringify(notifications));
+  localStorage.setItem('ifSeedVersion',SEED_VERSION);
+}
+seedData();
+
+function getTasks(){return JSON.parse(localStorage.getItem('ifTasks')||'[]');}
+function saveTasks(t){localStorage.setItem('ifTasks',JSON.stringify(t));}
+function getMessages(){return JSON.parse(localStorage.getItem('ifMessages')||'[]');}
+function saveMessages(m){localStorage.setItem('ifMessages',JSON.stringify(m));}
+function getNotifications(){return JSON.parse(localStorage.getItem('ifNotifications')||'[]');}
+function saveNotifications(n){localStorage.setItem('ifNotifications',JSON.stringify(n));}
+
+/* ─── NAV ─── */
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  if(id==='dashboard')buildDashboard();
+  if(id==='interns')renderInterns();
+  if(id==='tasks')renderTaskManager();
+  if(id==='messages')renderMessages();
+  if(id==='attendance')buildAttendance();
+  if(id==='progress')buildProgress();
+  updateBadges();
+}
+
+function updateBadges(){
+  const tasks=getTasks();
+  const msgs=getMessages();
+  const submitted=tasks.filter(t=>t.status==='submitted').length;
+  const unreplied=msgs.filter(m=>!m.reply).length;
+  document.getElementById('navTaskBadge').textContent=submitted;
+  document.getElementById('navMsgBadge').textContent=unreplied;
+  document.getElementById('dashReports').textContent=submitted;
+  document.getElementById('dashMsgs').textContent=unreplied;
+}
+
+/* ═══ DASHBOARD ═══ */
+function buildDashboard(){
+  updateBadges();
+  const avgPerf=Math.round(interns.reduce((s,i)=>s+i.perf,0)/interns.length);
+  document.getElementById('dashPerf').textContent=avgPerf+'%';
+  const bc=document.getElementById('batchChart');
+  if(!bc._chart)bc._chart=new Chart(bc,{type:'bar',data:{labels:interns.map(i=>i.name.split(' ')[0]),datasets:[{label:'Performance',data:interns.map(i=>i.perf),backgroundColor:interns.map(i=>i.color+'99'),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}},y:{max:100,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}}}}});
+  const dc=document.getElementById('deptChart');
+  if(!dc._chart)dc._chart=new Chart(dc,{type:'doughnut',data:{labels:interns.map(i=>i.dept),datasets:[{data:interns.map(()=>1),backgroundColor:interns.map(i=>i.color),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right',labels:{color:'#88a888',font:{size:10},padding:8,boxWidth:10}}}}});
+  // Recent activity
+  const tasks=getTasks();const msgs=getMessages();
+  let activities=[];
+  tasks.filter(t=>t.status==='submitted').forEach(t=>{const i=getInternByEmail(t.assignedTo);activities.push({time:t.reportDate,html:`<span style="color:${i?.color||'#fff'}">${i?.name||'Intern'}</span> submitted report for <b>"${t.title}"</b>`,icon:'📄'});});
+  msgs.filter(m=>!m.reply).forEach(m=>{const i=getInternByEmail(m.from);activities.push({time:m.createdAt,html:`<span style="color:${i?.color||'#fff'}">${i?.name||'Intern'}</span> sent a query: <b>"${m.subject}"</b>`,icon:'💬'});});
+  tasks.filter(t=>t.status==='approved').slice(-3).forEach(t=>{const i=getInternByEmail(t.assignedTo);activities.push({time:t.adminFeedbackDate,html:`You approved <span style="color:${i?.color||'#fff'}">${i?.name||'Intern'}'s</span> task: <b>"${t.title}"</b>`,icon:'✅'});});
+  activities.sort((a,b)=>new Date(b.time)-new Date(a.time));
+  document.getElementById('recentActivity').innerHTML=activities.slice(0,8).map(a=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:16px">${a.icon}</span>
+      <div style="flex:1;font-size:13px;color:var(--muted2);line-height:1.5">${a.html}</div>
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap">${formatDate(a.time)}</span>
+    </div>`).join('')||'<p style="color:var(--muted);font-size:13px;padding:16px 0">No recent activity</p>';
+}
+buildDashboard();
+
+/* ═══ INTERNS TABLE ═══ */
+let currentSearch='';
+function renderInterns(){
+  const tbody=document.getElementById('internTbody');
+  const data=interns.filter(i=>i.name.toLowerCase().includes(currentSearch.toLowerCase())||i.dept.toLowerCase().includes(currentSearch.toLowerCase()));
+  tbody.innerHTML=data.map(i=>{const pct=Math.round(i.tasks.done/i.tasks.total*100);return`<tr onclick="openDetail(${i.id})" style="cursor:pointer">
+    <td><div class="intern-name-cell"><div class="intern-avatar" style="background:${i.bg};color:${i.color}">${i.initials}</div><div><div style="font-weight:500">${i.name}</div><div style="font-size:12px;color:var(--muted)">${i.college}</div></div></div></td>
+    <td><span style="font-size:13px;color:${i.color};background:${i.bg};padding:3px 10px;border-radius:20px;font-weight:500">${i.dept}</span></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="perf-bar"><div class="perf-fill" style="width:${i.perf}%;background:${i.color}"></div></div><span style="font-size:13px">${i.perf}%</span></div></td>
+    <td>${i.tasks.done}/${i.tasks.total} <span style="font-size:11px;color:var(--muted)">(${pct}%)</span></td>
+    <td><span class="status-pill status-active">Active</span></td>
+    <td><button class="btn btn-small btn-primary" onclick="event.stopPropagation();openDetail(${i.id})">View</button></td>
+  </tr>`}).join('');
+}
+renderInterns();
+function filterInterns(v){currentSearch=v;renderInterns();}
+
+/* ═══ INTERN DETAIL PANEL ═══ */
+function openDetail(id){
+  const i=getInternById(id);if(!i)return;
+  const pct=Math.round(i.tasks.done/i.tasks.total*100);
+  const aiMsg=i.perf>=85?{emoji:'🏆',title:'Excellent!',msg:`Top performer with ${i.perf}% score.`,color:'#22c55e'}:i.perf>=75?{emoji:'💪',title:'Great Work!',msg:`Solid ${i.perf}% — keep pushing.`,color:'#6c63ff'}:i.perf>=65?{emoji:'📈',title:'Progressing',msg:`${i.perf}% — room to grow.`,color:'#fbbf24'}:{emoji:'⚠️',title:'Needs Help',msg:`${i.perf}% — schedule mentoring.`,color:'#ff6584'};
+  document.getElementById('detailContent').innerHTML=`
+    <div class="detail-hero"><div class="detail-avatar" style="background:${i.bg};color:${i.color}">${i.initials}</div>
+    <div><div class="detail-name">${i.name}</div><div class="detail-sub">${i.dept} Intern · ${i.college} · ${i.email}</div><div class="detail-badges"><span class="detail-badge">${i.dept}</span><span class="detail-badge" style="background:${i.bg};color:${i.color}">Batch 2026</span></div></div>
+    <div class="detail-stats"><div class="d-stat"><div class="val" style="color:${i.color}">${i.perf}%</div><div class="lbl">Performance</div></div><div class="d-stat"><div class="val" style="color:#22c55e">${i.attendance}%</div><div class="lbl">Attendance</div></div><div class="d-stat"><div class="val" style="color:#fbbf24">${i.tasks.done}/${i.tasks.total}</div><div class="lbl">Tasks</div></div><div class="d-stat"><div class="val" style="color:#6c63ff">${pct}%</div><div class="lbl">Completion</div></div></div></div>
+    <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start;border-left:3px solid ${aiMsg.color}"><span style="font-size:20px">${aiMsg.emoji}</span><div><p style="font-weight:600;font-size:14px;margin-bottom:4px">${aiMsg.title}</p><p style="font-size:13px;color:var(--muted2)">${aiMsg.msg}</p></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div style="background:var(--surface2);border-radius:14px;padding:16px"><p style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:14px">Skills</p>
+    ${[['React.js',i.skills.react,'fill-purple'],['Node.js',i.skills.node,'fill-green'],['UI/UX',i.skills.ui,'fill-amber'],['Communication',i.skills.comm,'fill-pink']].map(([l,v,c])=>`<div class="progress-wrap"><div class="progress-label"><span>${l}</span><span>${v}%</span></div><div class="progress-bar-full"><div class="progress-fill ${c}" style="width:${v}%"></div></div></div>`).join('')}
+    </div><div style="background:var(--surface2);border-radius:14px;padding:16px"><p style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:10px">Performance Trend</p><div style="position:relative;height:150px"><canvas id="dtPerfChart"></canvas></div></div></div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+  setTimeout(()=>{new Chart(document.getElementById('dtPerfChart'),{type:'line',data:{labels:['W1','W2','W3','W4','W5','W6'],datasets:[{data:[i.perf-16,i.perf-11,i.perf-8,i.perf-4,i.perf-2,i.perf],borderColor:i.color,backgroundColor:i.color+'20',tension:0.4,fill:true,pointBackgroundColor:i.color,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}},y:{min:30,max:100,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}}}}});},100);
+}
+function closeDetailPanel(){document.getElementById('detailOverlay').classList.remove('open');}
+
+/* ═══ TASK MANAGER ═══ */
+let taskFilter='all';
+function renderTaskManager(){
+  const tasks=getTasks();
+  document.getElementById('tmTotal').textContent=tasks.length;
+  document.getElementById('tmPending').textContent=tasks.filter(t=>t.status==='pending'||t.status==='inprogress').length;
+  document.getElementById('tmSubmitted').textContent=tasks.filter(t=>t.status==='submitted').length;
+  document.getElementById('tmApproved').textContent=tasks.filter(t=>t.status==='approved').length;
+  const filtered=taskFilter==='all'?tasks:tasks.filter(t=>t.status===taskFilter);
+  document.getElementById('tasksList').innerHTML=filtered.map(t=>{
+    const i=getInternByEmail(t.assignedTo);
+    const priColor=t.priority==='high'?'var(--accent2)':t.priority==='medium'?'var(--accent4)':'var(--accent)';
+    const statusCls='status-'+(t.status==='inprogress'?'pending':t.status);
+    const statusLabel=t.status==='pending'?'⏳ Pending':t.status==='inprogress'?'🔄 In Progress':t.status==='submitted'?'📄 Report Submitted — Needs Review':t.status==='approved'?'✅ Approved':'❌ Rejected';
+    const isOverdue=new Date(t.dueDate)<new Date()&&t.status!=='approved'&&t.status!=='rejected';
+    const isSubmitted=t.status==='submitted';
+    return`<div class="task-card" style="${isSubmitted?'border-left:3px solid var(--accent3);background:rgba(108,99,255,0.03)':t.status==='approved'?'border-left:3px solid var(--accent)':t.status==='rejected'?'border-left:3px solid var(--accent2)':''}">
+      <div class="task-card-header">
+        <div class="task-card-title">${t.title}</div>
+        <span class="status-pill ${statusCls}">${statusLabel}</span>
+      </div>
+      <div class="task-card-body">${t.description}</div>
+      <div class="task-card-footer">
+        <div class="intern-name-cell" style="gap:6px"><div class="intern-avatar" style="background:${i?.bg||'#333'};color:${i?.color||'#fff'};width:24px;height:24px;font-size:10px">${i?.initials||'?'}</div><span style="font-size:12px;font-weight:500">${i?.name||'Unknown'}</span></div>
+        <span class="task-tag" style="background:${i?.bg||'#333'};color:${i?.color||'#fff'}">${t.category}</span>
+        <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(${t.priority==='high'?'255,101,132':t.priority==='medium'?'251,191,36':'74,222,128'},0.12);color:${priColor};font-weight:500">${t.priority.toUpperCase()}</span>
+        <span style="font-size:11px;color:${isOverdue?'var(--accent2)':'var(--muted)'}">${isOverdue?'⚠️ Overdue · ':''}Due: ${formatDate(t.dueDate)}</span>
+      </div>
+      ${t.report?`<div class="report-section"><h4>📄 Intern's Submitted Report</h4><p>${t.report}</p><p style="font-size:11px;color:var(--muted);margin-top:6px">Submitted: ${formatDate(t.reportDate)}</p></div>`:''}
+      ${t.adminFeedback?`<div class="feedback-section"><h4>${t.status==='approved'?'✅':'❌'} Your Feedback</h4><p>${t.adminFeedback}</p><p style="font-size:11px;color:var(--muted);margin-top:6px">${formatDate(t.adminFeedbackDate)}</p></div>`:''}
+      ${isSubmitted?`
+      <div style="margin-top:14px;padding:14px;background:rgba(108,99,255,0.08);border:1px dashed rgba(108,99,255,0.3);border-radius:12px">
+        <p style="font-size:13px;font-weight:600;color:var(--accent3);margin-bottom:10px">⚡ Action Required — Review this report</p>
+        <div class="form-field" style="margin-bottom:10px"><label style="color:var(--accent3)">Your Feedback / Suggestions</label><textarea id="feedback-${t.id}" placeholder="Write your feedback, suggestions, or comments here..." style="min-height:70px"></textarea></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="quickReview(${t.id},'approved')" style="flex:1;padding:10px;font-weight:700;font-family:'Syne',sans-serif">✅ Approve Task</button>
+          <button class="btn btn-danger" onclick="quickReview(${t.id},'rejected')" style="flex:1;padding:10px;font-weight:700;font-family:'Syne',sans-serif">❌ Reject & Suggest Changes</button>
+        </div>
+      </div>`:''}
+    </div>`}).join('')||'<p style="color:var(--muted);padding:20px;text-align:center">No tasks in this category</p>';
+}
+function filterTasks(f,el){taskFilter=f;document.querySelectorAll('#page-tasks .filter-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderTaskManager();}
+
+function openAssignModal(){
+  const sel=document.getElementById('atAssignee');
+  sel.innerHTML=interns.map(i=>`<option value="${i.email}">${i.name} (${i.dept})</option>`).join('');
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+3);
+  document.getElementById('atDueDate').value=tomorrow.toISOString().split('T')[0];
+  document.getElementById('atTitle').value='';document.getElementById('atDesc').value='';
+  document.getElementById('assignModal').classList.add('open');
+}
+
+function assignTask(){
+  const title=document.getElementById('atTitle').value.trim();
+  const desc=document.getElementById('atDesc').value.trim();
+  const assignee=document.getElementById('atAssignee').value;
+  const category=document.getElementById('atCategory').value;
+  const priority=document.getElementById('atPriority').value;
+  const dueDate=document.getElementById('atDueDate').value;
+  if(!title||!desc){toast('Please fill in all fields');return;}
+  const tasks=getTasks();
+  const newId=tasks.length?Math.max(...tasks.map(t=>t.id))+1:1;
+  tasks.push({id:newId,title,description:desc,assignedTo:assignee,category,priority,dueDate,status:'pending',createdAt:new Date().toISOString(),report:null,reportDate:null,adminFeedback:null,adminFeedbackDate:null});
+  saveTasks(tasks);
+  // Add notification for intern
+  const notifs=getNotifications();
+  const i=getInternByEmail(assignee);
+  notifs.push({id:Date.now(),internEmail:assignee,type:'task',title:'📋 New Task Assigned',message:`Admin assigned you a new task: "${title}". Due: ${formatDate(dueDate)}. Priority: ${priority.toUpperCase()}.`,createdAt:new Date().toISOString(),read:false});
+  // Check if due date is within 1 day — add deadline notification
+  if(new Date(dueDate)-new Date()<2*86400000){
+    notifs.push({id:Date.now()+1,internEmail:assignee,type:'deadline',title:'⏰ Urgent Task Deadline',message:`Your new task "${title}" is due very soon (${formatDate(dueDate)}). Please prioritize!`,createdAt:new Date().toISOString(),read:false});
+  }
+  saveNotifications(notifs);
+  closeModal('assignModal');
+  toast(`✅ Task assigned to ${i?.name||'intern'} successfully!`);
+  renderTaskManager();updateBadges();
+}
+
+/* Quick inline review — approve or reject directly from task card */
+function quickReview(taskId, status){
+  const feedbackEl=document.getElementById('feedback-'+taskId);
+  const feedback=feedbackEl?feedbackEl.value.trim():'';
+  if(!feedback){toast('⚠️ Please write feedback before approving or rejecting');feedbackEl.focus();return;}
+  const tasks=getTasks();const t=tasks.find(x=>x.id===taskId);if(!t)return;
+  t.status=status;t.adminFeedback=feedback;t.adminFeedbackDate=new Date().toISOString();
+  saveTasks(tasks);
+  const notifs=getNotifications();
+  notifs.push({id:Date.now(),internEmail:t.assignedTo,type:status==='approved'?'approval':'rejection',title:status==='approved'?'✅ Task Approved!':'❌ Task Needs Changes',message:`Your task "${t.title}" has been ${status==='approved'?'approved':'rejected'} by admin. Feedback: "${feedback}"`,createdAt:new Date().toISOString(),read:false});
+  saveNotifications(notifs);
+  toast(status==='approved'?'✅ Task approved successfully!':'❌ Task rejected with suggestions sent');
+  renderTaskManager();updateBadges();
+}
+
+let reviewingTaskId=null;
+function openReviewModal(taskId){
+  reviewingTaskId=taskId;
+  const tasks=getTasks();const t=tasks.find(x=>x.id===taskId);if(!t)return;
+  const i=getInternByEmail(t.assignedTo);
+  document.getElementById('reviewContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="intern-avatar" style="background:${i?.bg||'#333'};color:${i?.color||'#fff'}">${i?.initials||'?'}</div><div><div style="font-weight:600">${i?.name||'Intern'}</div><div style="font-size:12px;color:var(--muted)">${t.category} · Due: ${formatDate(t.dueDate)}</div></div></div>
+    <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:10px"><p style="font-weight:600;font-size:14px;margin-bottom:6px">${t.title}</p><p style="font-size:13px;color:var(--muted2);line-height:1.5">${t.description}</p></div>
+    <div class="report-section"><h4>📄 Submitted Report</h4><p>${t.report}</p><p style="font-size:11px;color:var(--muted);margin-top:6px">Submitted: ${formatDate(t.reportDate)}</p></div>`;
+  document.getElementById('reviewFeedback').value='';
+  document.getElementById('reviewModal').classList.add('open');
+}
+
+function submitReview(status){
+  const feedback=document.getElementById('reviewFeedback').value.trim();
+  if(!feedback){toast('Please write feedback before submitting');return;}
+  const tasks=getTasks();const t=tasks.find(x=>x.id===reviewingTaskId);if(!t)return;
+  t.status=status;t.adminFeedback=feedback;t.adminFeedbackDate=new Date().toISOString();
+  saveTasks(tasks);
+  // Notify intern
+  const notifs=getNotifications();
+  notifs.push({id:Date.now(),internEmail:t.assignedTo,type:status==='approved'?'approval':'rejection',title:status==='approved'?'✅ Task Approved!':'❌ Task Needs Changes',message:`Your task "${t.title}" has been ${status==='approved'?'approved':'rejected'} by admin. Feedback: "${feedback}"`,createdAt:new Date().toISOString(),read:false});
+  saveNotifications(notifs);
+  closeModal('reviewModal');
+  toast(status==='approved'?'✅ Task approved successfully!':'❌ Task rejected with suggestions');
+  renderTaskManager();updateBadges();
+}
+
+/* ═══ MESSAGES ═══ */
+function renderMessages(){
+  const msgs=getMessages();
+  document.getElementById('msgTotal').textContent=msgs.length;
+  document.getElementById('msgUnreplied').textContent=msgs.filter(m=>!m.reply).length;
+  document.getElementById('msgReplied').textContent=msgs.filter(m=>m.reply).length;
+  document.getElementById('messagesList').innerHTML=msgs.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(m=>{
+    const i=getInternByEmail(m.from);
+    return`<div class="msg-card ${m.reply?'':'unread'}" onclick="openReplyModal(${m.id})">
+      <div class="msg-header">
+        <div class="intern-avatar" style="background:${i?.bg||'#333'};color:${i?.color||'#fff'};width:28px;height:28px;font-size:10px;border-radius:7px">${i?.initials||'?'}</div>
+        <div style="flex:1"><div class="msg-subject">${m.subject}</div><div style="font-size:12px;color:var(--muted)">${i?.name||'Intern'} · ${i?.dept||''}</div></div>
+        <span class="msg-time">${formatDate(m.createdAt)}</span>
+        ${m.reply?'<span class="status-pill status-active">Replied</span>':'<span class="status-pill status-submitted">New</span>'}
+      </div>
+      <div class="msg-body">${m.message}</div>
+      ${m.reply?`<div class="msg-reply-box"><p>Admin Reply:</p><p style="font-size:13px;color:var(--text)">${m.reply}</p></div>`:''}
+    </div>`}).join('')||'<p style="color:var(--muted);text-align:center;padding:20px">No messages yet</p>';
+}
+
+let replyingMsgId=null;
+function openReplyModal(msgId){
+  replyingMsgId=msgId;
+  const msgs=getMessages();const m=msgs.find(x=>x.id===msgId);if(!m)return;
+  const i=getInternByEmail(m.from);
+  document.getElementById('replyContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="intern-avatar" style="background:${i?.bg||'#333'};color:${i?.color||'#fff'}">${i?.initials||'?'}</div><div><div style="font-weight:600">${i?.name||'Intern'}</div><div style="font-size:12px;color:var(--muted)">${i?.dept||''} · ${formatDate(m.createdAt)}</div></div></div>
+    <div style="background:var(--surface2);border-radius:10px;padding:14px"><p style="font-weight:600;margin-bottom:6px">${m.subject}</p><p style="font-size:13px;color:var(--muted2);line-height:1.5">${m.message}</p></div>
+    ${m.reply?`<div class="msg-reply-box" style="margin-top:10px"><p>Your Previous Reply:</p><p style="font-size:13px;color:var(--text)">${m.reply}</p></div>`:''}`;
+  document.getElementById('replyText').value=m.reply||'';
+  document.getElementById('replyModal').classList.add('open');
+}
+
+function sendReply(){
+  const reply=document.getElementById('replyText').value.trim();
+  if(!reply){toast('Please type a reply');return;}
+  const msgs=getMessages();const m=msgs.find(x=>x.id===replyingMsgId);if(!m)return;
+  m.reply=reply;m.replyDate=new Date().toISOString();m.read=true;
+  saveMessages(msgs);
+  // Notify intern
+  const notifs=getNotifications();
+  notifs.push({id:Date.now(),internEmail:m.from,type:'reply',title:'💬 Admin Replied',message:`Admin replied to your query "${m.subject}": "${reply.substring(0,100)}..."`,createdAt:new Date().toISOString(),read:false});
+  saveNotifications(notifs);
+  closeModal('replyModal');
+  toast('✅ Reply sent successfully!');
+  renderMessages();updateBadges();
+}
+
+/* ═══ AI BIOMETRIC ATTENDANCE ENGINE ═══ */
+const BIO_DEVICES=[{name:'Face Recognition Cam',icon:'📷',loc:'Main Entrance'},{name:'Fingerprint Scanner',icon:'🖐️',loc:'Lobby A'},{name:'RFID Card Reader',icon:'🪪',loc:'Gate B'},{name:'Iris Scanner',icon:'👁️',loc:'Server Room'}];
+const BIO_METHODS=['Face Recognition','Fingerprint','RFID + Face','Iris Scan','Multi-Biometric'];
+
+function seededRand(s){let x=Math.sin(s)*10000;return x-Math.floor(x);}
+
+function generateTodayAttendance(){
+  const today=new Date();const seed=today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate();
+  const dow=today.getDay();
+  return interns.map((intern,idx)=>{
+    if(dow===0||dow===6)return{...intern,todayStatus:'weekend',checkIn:null,checkOut:null,method:null,device:null,confidence:null};
+    const r=seededRand(seed+idx*7+intern.id*13),r2=seededRand(seed+idx*11+intern.id*17),r3=seededRand(seed+idx*19+intern.id*23);
+    let status,ciH,ciM;
+    if(r<0.12){status='absent';ciH=null;ciM=null;}
+    else if(r<0.28){status='late';ciH=9+Math.floor(r2*2);ciM=30+Math.floor(r3*30);}
+    else{status='present';ciH=8+Math.floor(r2*1.5);ciM=Math.floor(r3*30);}
+    const devIdx=Math.floor(r2*BIO_DEVICES.length),methIdx=Math.floor(r3*BIO_METHODS.length);
+    const conf=(95+r2*5).toFixed(1);
+    let coH=null,coM=null;const nowH=today.getHours();
+    if(status!=='absent'&&nowH>=17){coH=17+Math.floor(r2*2);coM=Math.floor(r3*60);}
+    return{
+      ...intern,todayStatus:status,
+      checkIn:status!=='absent'?`${String(ciH).padStart(2,'0')}:${String(ciM).padStart(2,'0')} AM`:null,
+      checkOut:coH?`${String(coH>12?coH-12:coH).padStart(2,'0')}:${String(coM).padStart(2,'0')} PM`:(status!=='absent'?'Still in office':null),
+      method:status!=='absent'?BIO_METHODS[methIdx]:null,
+      device:status!=='absent'?BIO_DEVICES[devIdx]:null,
+      confidence:status!=='absent'?conf:null,
+      scanTime:status!=='absent'?`${String(ciH).padStart(2,'0')}:${String(ciM).padStart(2,'0')}`:null
+    };
+  });
+}
+
+function generateMonthlyAtt(internId){
+  const today=new Date();const y=today.getFullYear(),m=today.getMonth(),dim=new Date(y,m+1,0).getDate(),cd=today.getDate();
+  const seed=y*100+m;const days=[];
+  for(let d=1;d<=dim;d++){
+    const dow=new Date(y,m,d).getDay();
+    if(dow===0||dow===6){days.push({day:d,status:'weekend'});}
+    else if(d>cd){days.push({day:d,status:'future'});}
+    else{const r=seededRand(seed+internId*31+d*7);if(r<0.10)days.push({day:d,status:'absent'});else if(r<0.22)days.push({day:d,status:'late'});else days.push({day:d,status:'present'});}
+  }
+  return days;
+}
+
+const todayAtt=generateTodayAttendance();
+
+// Sync to localStorage for intern portal
+function syncAttToStorage(){
+  const map={};todayAtt.forEach(a=>{map[a.email]={todayStatus:a.todayStatus,checkIn:a.checkIn,checkOut:a.checkOut,method:a.method?a.method:null,confidence:a.confidence};});
+  interns.forEach(i=>{const md=generateMonthlyAtt(i.id);const p=md.filter(d=>d.status==='present'||d.status==='late').map(d=>d.day);const ab=md.filter(d=>d.status==='absent').map(d=>d.day);if(map[i.email]){map[i.email].presentDaysList=p;map[i.email].absentDaysList=ab;}});
+  localStorage.setItem('internFlowAttendance',JSON.stringify(map));
+}
+syncAttToStorage();
+
+function switchAttTab(tab,el){
+  document.querySelectorAll('.att-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  document.querySelectorAll('.att-content').forEach(c=>c.style.display='none');
+  document.getElementById('attTab-'+tab).style.display='block';
+}
+
+function buildAttendance(){
+  const present=todayAtt.filter(a=>a.todayStatus==='present').length;
+  const late=todayAtt.filter(a=>a.todayStatus==='late').length;
+  const absent=todayAtt.filter(a=>a.todayStatus==='absent').length;
+  const absentNames=todayAtt.filter(a=>a.todayStatus==='absent').map(a=>a.name.split(' ')[0]).join(', ')||'None';
+  const lateNames=todayAtt.filter(a=>a.todayStatus==='late').map(a=>a.name.split(' ')[0]).join(', ')||'None';
+  const avgAtt=Math.round(interns.reduce((s,i)=>s+i.attendance,0)/interns.length);
+  const now=new Date();const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  document.getElementById('attPresent').textContent=present+late;
+  document.getElementById('attPresentSub').textContent=`out of ${interns.length}`;
+  document.getElementById('attAbsent').textContent=absent;
+  document.getElementById('attAbsentNames').textContent=absentNames;
+  document.getElementById('attLate').textContent=late;
+  document.getElementById('attLateNames').textContent=lateNames;
+  document.getElementById('attMonthAvg').textContent=avgAtt+'%';
+  document.getElementById('attMonthLabel').textContent=`${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+  const scanCount=todayAtt.filter(a=>a.todayStatus!=='absent'&&a.todayStatus!=='weekend').length;
+  document.getElementById('devCamScans').textContent=Math.ceil(scanCount*0.4)+' scans today';
+  document.getElementById('devFpScans').textContent=Math.ceil(scanCount*0.3)+' scans today';
+  document.getElementById('devRfidScans').textContent=Math.ceil(scanCount*0.3)+' scans today';
+
+  // Live feed
+  const feed=document.getElementById('bioLiveFeed');
+  feed.innerHTML=todayAtt.filter(a=>a.todayStatus!=='weekend').sort((a,b)=>{if(!a.scanTime)return 1;if(!b.scanTime)return -1;return a.scanTime.localeCompare(b.scanTime);}).map(a=>{
+    const cls=a.todayStatus==='present'?'present':a.todayStatus==='late'?'late':'absent';
+    const label=a.todayStatus==='present'?'✅ Present':a.todayStatus==='late'?'⏰ Late':'❌ Absent';
+    return`<div class="bio-entry ${cls}">
+      <div class="bio-avatar" style="background:${a.bg};color:${a.color}">${a.initials}</div>
+      <div class="bio-info"><div class="bio-name">${a.name}</div>
+        <div class="bio-meta"><span>${a.method||'No scan'}</span><span>•</span><span>AI: ${a.confidence||'—'}%</span><span>•</span><span>${a.device?a.device.icon+' '+a.device.name:'No biometric scan'}</span></div>
+      </div>
+      <div><div class="bio-time">${a.checkIn||'Not scanned'}</div><div class="bio-device">${label}</div></div>
+    </div>`;}).join('');
+
+  // Today's log table
+  document.getElementById('attLogBody').innerHTML=todayAtt.filter(a=>a.todayStatus!=='weekend').map(a=>{
+    const cls=a.todayStatus==='present'?'status-active':a.todayStatus==='late'?'status-pending':'status-inactive';
+    const label=a.todayStatus==='present'?'✅ Present':a.todayStatus==='late'?'⏰ Late':'❌ Absent';
+    return`<tr>
+      <td><div class="intern-name-cell"><div class="intern-avatar" style="background:${a.bg};color:${a.color}">${a.initials}</div><div><div style="font-weight:500">${a.name}</div><div style="font-size:11px;color:var(--muted)">${a.dept}</div></div></div></td>
+      <td><span class="status-pill ${cls}">${label}</span></td>
+      <td>${a.checkIn||'—'}</td><td>${a.checkOut||'—'}</td>
+      <td>${a.method||'—'}</td>
+      <td>${a.confidence?`<span style="color:${a.confidence>=98?'var(--accent)':'var(--accent4)'};font-weight:600">${a.confidence}%</span>`:'—'}</td>
+      <td>${a.device?a.device.icon+' '+a.device.loc:'—'}</td>
+    </tr>`;}).join('');
+
+  // Monthly calendars
+  const mc=document.getElementById('monthlyCalendars');
+  document.getElementById('monthCalTitle').textContent=`${monthNames[now.getMonth()]} ${now.getFullYear()} — Attendance Calendar`;
+  const dayLabels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  mc.innerHTML=interns.map(intern=>{
+    const md=generateMonthlyAtt(intern.id);const firstDay=new Date(now.getFullYear(),now.getMonth(),1).getDay();
+    const pCnt=md.filter(d=>d.status==='present'||d.status==='late').length;
+    const aCnt=md.filter(d=>d.status==='absent').length;
+    const totalW=md.filter(d=>d.status!=='weekend'&&d.status!=='future').length;
+    const pct=totalW>0?Math.round(pCnt/totalW*100):0;
+    let cal=dayLabels.map(d=>`<div class="month-header-cell">${d}</div>`).join('');
+    for(let i=0;i<firstDay;i++)cal+='<div></div>';
+    md.forEach(d=>{const isToday=d.day===now.getDate();cal+=`<div class="month-cell ${isToday?'today':d.status}" title="Day ${d.day}: ${d.status}">${d.day}</div>`;});
+    return`<div style="background:var(--surface2);border-radius:14px;padding:16px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:32px;height:32px;border-radius:8px;background:${intern.bg};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${intern.color}">${intern.initials}</div>
+        <div style="flex:1"><p style="font-size:14px;font-weight:600">${intern.name}</p><p style="font-size:11px;color:var(--muted)">${intern.dept} · ${intern.email}</p></div>
+        <div style="text-align:right"><p style="font-size:18px;font-weight:700;color:${pct>=90?'var(--accent)':pct>=80?'var(--accent4)':'var(--accent2)'}">${pct}%</p><p style="font-size:10px;color:var(--muted)">${pCnt}P · ${aCnt}A</p></div>
+      </div>
+      <div class="month-grid">${cal}</div>
+    </div>`;}).join('');
+
+  // Analytics charts
+  const ac=document.getElementById('attChart');
+  if(!ac._chart)ac._chart=new Chart(ac,{type:'bar',data:{labels:interns.map(i=>i.name.split(' ')[0]),datasets:[{label:'Attendance %',data:interns.map(i=>i.attendance),backgroundColor:interns.map(i=>i.attendance>=90?'rgba(34,197,94,0.7)':i.attendance>=80?'rgba(251,191,36,0.6)':'rgba(255,101,132,0.6)'),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}},y:{min:50,max:100,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}}}}});
+  const wc=document.getElementById('attWeeklyChart');
+  if(!wc._chart)wc._chart=new Chart(wc,{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri'],datasets:[{label:'Present',data:[7,8,6,7,8],borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.1)',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:'#22c55e'},{label:'Late',data:[1,0,1,1,0],borderColor:'#fbbf24',backgroundColor:'rgba(251,191,36,0.05)',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:'#fbbf24'},{label:'Absent',data:[0,0,1,0,0],borderColor:'#ff6584',backgroundColor:'rgba(255,101,132,0.05)',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:'#ff6584'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#88a888',font:{size:11}}}},scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}},y:{min:0,max:9,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}}}}});
+
+  // AI Insights
+  const best=[...interns].sort((a,b)=>b.attendance-a.attendance)[0];
+  const worst=[...interns].sort((a,b)=>a.attendance-b.attendance)[0];
+  document.getElementById('aiAttInsights').innerHTML=[
+    {e:'🔒',t:'Biometric System Health',m:'All 4 biometric devices online. Face Recognition: 99.7%, Fingerprint: 99.9%, RFID: 100%. Uptime: 99.99%.',c:'var(--accent)'},
+    {e:'🏆',t:'Best Attendance',m:`${best.name} leads with ${best.attendance}% — consistently scans before 9 AM via face recognition.`,c:'var(--accent)'},
+    {e:'⚠️',t:'Attendance Alert',m:`${worst.name} has lowest attendance (${worst.attendance}%). AI recommends a check-in meeting.`,c:'var(--accent2)'},
+    {e:'🤖',t:'AI Detection',m:`${late} late arrival(s) today via multi-biometric verification. ${absent} intern(s) auto-marked absent after 10:30 AM cutoff.`,c:'var(--accent4)'},
+  ].map(f=>`<div style="background:var(--surface2);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;border-left:3px solid ${f.c};margin-bottom:8px"><span style="font-size:18px">${f.e}</span><div><p style="font-weight:600;font-size:14px;margin-bottom:3px">${f.t}</p><p style="font-size:13px;color:var(--muted2);line-height:1.6">${f.m}</p></div></div>`).join('');
+}
+
+// Live simulation — new scans every 8-15s
+setInterval(()=>{
+  const feed=document.getElementById('bioLiveFeed');if(!feed||feed.offsetParent===null)return;
+  const ri=interns[Math.floor(Math.random()*interns.length)];
+  const dev=BIO_DEVICES[Math.floor(Math.random()*BIO_DEVICES.length)];
+  const conf=(96+Math.random()*4).toFixed(1);
+  const now=new Date();const ts=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const actions=['Re-verified','Cafeteria entry','Meeting room access','Exit scan','Bathroom break'];
+  const act=actions[Math.floor(Math.random()*actions.length)];
+  feed.insertAdjacentHTML('afterbegin',`<div class="bio-entry present new"><div class="bio-avatar" style="background:${ri.bg};color:${ri.color}">${ri.initials}</div><div class="bio-info"><div class="bio-name">${ri.name}</div><div class="bio-meta"><span>${act}</span><span>•</span><span>AI: ${conf}%</span><span>•</span><span>${dev.icon} ${dev.name}</span></div></div><div><div class="bio-time">${ts}</div><div class="bio-device">🔐 Verified</div></div></div>`);
+  while(feed.children.length>20)feed.removeChild(feed.lastChild);
+  document.getElementById('liveFeedTime').textContent='Last scan: '+ts;
+},8000+Math.random()*7000);
+
+/* ═══ PROGRESS ═══ */
+function buildProgress(){
+  const tc=document.getElementById('taskTrendChart');if(!tc._chart)tc._chart=new Chart(tc,{type:'line',data:{labels:['W1','W2','W3','W4','W5','W6'],datasets:[{label:'Completed',data:[28,34,40,45,48,55],borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.1)',tension:0.4,fill:true,pointBackgroundColor:'#22c55e',pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}}}}});
+  const pd=document.getElementById('perfDistChart');if(!pd._chart)pd._chart=new Chart(pd,{type:'doughnut',data:{labels:['Excellent','Good','Average','Needs Help'],datasets:[{data:[interns.filter(i=>i.perf>=85).length,interns.filter(i=>i.perf>=75&&i.perf<85).length,interns.filter(i=>i.perf>=65&&i.perf<75).length,interns.filter(i=>i.perf<65).length],backgroundColor:['#22c55e','#6c63ff','#fbbf24','#ff6584'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#88a888',font:{size:11},padding:10,boxWidth:10}}}}});
+  const sc=document.getElementById('skillCompChart');if(!sc._chart)sc._chart=new Chart(sc,{type:'bar',data:{labels:['React','Node.js','UI/UX','Communication'],datasets:[{label:'Best',data:[Math.max(...interns.map(i=>i.skills.react)),Math.max(...interns.map(i=>i.skills.node)),Math.max(...interns.map(i=>i.skills.ui)),Math.max(...interns.map(i=>i.skills.comm))],backgroundColor:'rgba(34,197,94,0.6)',borderRadius:4},{label:'Avg',data:[Math.round(interns.reduce((s,i)=>s+i.skills.react,0)/8),Math.round(interns.reduce((s,i)=>s+i.skills.node,0)/8),Math.round(interns.reduce((s,i)=>s+i.skills.ui,0)/8),Math.round(interns.reduce((s,i)=>s+i.skills.comm,0)/8)],backgroundColor:'rgba(34,197,94,0.25)',borderRadius:4},{label:'Lowest',data:[Math.min(...interns.map(i=>i.skills.react)),Math.min(...interns.map(i=>i.skills.node)),Math.min(...interns.map(i=>i.skills.ui)),Math.min(...interns.map(i=>i.skills.comm))],backgroundColor:'rgba(255,101,132,0.4)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#88a888',font:{size:11}}}},scales:{x:{grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}},y:{max:100,grid:{color:'rgba(255,255,255,0.03)'},ticks:{color:'#5a7a5a',font:{size:10}}}}}});
+}
+updateBadges();
+</script>
+</body>
+</html>

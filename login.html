@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InternFlow — Login</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface2: #f5f6fa;
+      --border: #e0e2ea;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --text: #1a1a2e;
+      --muted: #7a7a9a;
+      --success: #22c55e;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      animation: float 8s ease-in-out infinite
+    }
+
+    .orb1 {
+      width: 500px;
+      height: 500px;
+      background: #6c63ff;
+      top: -100px;
+      left: -100px;
+      animation-delay: 0s
+    }
+
+    .orb2 {
+      width: 400px;
+      height: 400px;
+      background: #ff6584;
+      bottom: -80px;
+      right: -80px;
+      animation-delay: 3s
+    }
+
+    .orb3 {
+      width: 300px;
+      height: 300px;
+      background: #4ade80;
+      top: 40%;
+      left: 60%;
+      animation-delay: 5s
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1)
+      }
+
+      50% {
+        transform: translateY(-30px) scale(1.05)
+      }
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(108, 99, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108, 99, 255, 0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      padding: 20px;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: slideDown 0.6s ease both;
+    }
+
+    .logo-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 40px rgba(108, 99, 255, 0.4);
+    }
+
+    .logo h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.5px
+    }
+
+    .logo p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+      font-weight: 300
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      animation: slideUp 0.6s ease 0.1s both;
+      box-shadow: 0 24px 80px rgba(108, 99, 255, 0.1);
+    }
+
+    .role-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 28px;
+      background: var(--surface2);
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .role-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .role-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .role-btn.active.intern {
+      color: var(--accent)
+    }
+
+    .role-btn.active.admin {
+      color: var(--accent2)
+    }
+
+    .role-btn svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 24px;
+      font-weight: 300
+    }
+
+    .field {
+      margin-bottom: 18px
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+      letter-spacing: 0.3px
+    }
+
+    .field input {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15)
+    }
+
+    .field input::placeholder {
+      color: #3a3a55
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .forgot {
+      text-align: right;
+      margin-top: -10px;
+      margin-bottom: 18px
+    }
+
+    .forgot a {
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      transition: color 0.2s
+    }
+
+    .forgot a:hover {
+      color: var(--accent)
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-login.intern-btn {
+      background: linear-gradient(135deg, var(--accent), #9b8dff);
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(108, 99, 255, 0.4);
+    }
+
+    .btn-login.admin-btn {
+      background: linear-gradient(135deg, var(--accent2), #ff8fa3);
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(255, 101, 132, 0.4);
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1)
+    }
+
+    .btn-login:active {
+      transform: translateY(0)
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border)
+    }
+
+    .demo-creds {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+
+    .demo-creds p {
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      font-weight: 500
+    }
+
+    .demo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px
+    }
+
+    .demo-row span:first-child {
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .demo-row span:last-child {
+      font-family: monospace;
+      font-size: 12px;
+      background: rgba(108, 99, 255, 0.15);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .demo-row.admin-row span:last-child {
+      background: rgba(255, 101, 132, 0.12);
+      color: var(--accent2)
+    }
+
+    .error-msg {
+      background: rgba(255, 101, 132, 0.1);
+      border: 1px solid rgba(255, 101, 132, 0.3);
+      color: var(--accent2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .loading-dots {
+      display: none;
+      justify-content: center;
+      gap: 6px;
+      align-items: center;
+      height: 20px
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      animation: bounce 0.8s infinite
+    }
+
+    .dot:nth-child(2) {
+      animation-delay: 0.15s
+    }
+
+    .dot:nth-child(3) {
+      animation-delay: 0.3s
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-6px)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="grid-bg"></div>
+
+  <div class="container">
+    <div class="logo">
+      <div class="logo-icon">IF</div>
+      <h1>InternFlow</h1>
+      <p>Intern Management Platform</p>
+    </div>
+
+    <div class="card">
+      <div class="role-toggle">
+        <button class="role-btn intern active" id="internBtn" onclick="switchRole('intern')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          Intern
+        </button>
+        <button class="role-btn admin" id="adminBtn" onclick="switchRole('admin')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          Admin
+        </button>
+      </div>
+
+      <div id="titleSection">
+        <div class="section-title" id="roleTitle">Welcome back, Intern</div>
+        <div class="section-sub" id="roleSub">Sign in to track your progress and tasks</div>
+      </div>
+
+      <div class="error-msg" id="errorMsg">Invalid credentials. Please try again.</div>
+
+      <div class="field">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" id="emailInput" placeholder="you@company.com" />
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <input type="password" id="passInput" placeholder="Enter your password" />
+      </div>
+      <div class="forgot"><a href="#">Forgot password?</a></div>
+
+      <button class="btn-login intern-btn" id="loginBtn" onclick="handleLogin()">
+        <span id="btnText">Sign In</span>
+        <div class="loading-dots" id="loadingDots">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </button>
+
+      <script>
+        let currentRole = 'intern';
+
+        /* ─── INTERN DATABASE ─── */
+        const INTERNS = [
+          {
+            email: 'aryan.raj@company.com',
+            password: 'aryan123',
+            firstName: 'Aryan',
+            lastName: 'Raj',
+            initials: 'AR',
+            role: 'Frontend Intern',
+            batch: 'Batch 2026',
+            location: 'Chennai, TN',
+            phone: '+91 98765 43210',
+            college: 'Anna University, Chennai',
+            department: 'Computer Science',
+            bio: 'Passionate frontend developer with a love for building beautiful and functional user interfaces.',
+            skills: ['React', 'Node.js', 'UI Design', 'TypeScript'],
+            skillLevels: { 'React.js': 85, 'Node.js': 68, 'UI/UX Design': 74, 'Communication': 90 },
+            tasksDone: 18, totalTasks: 25,
+            attendance: 92, presentDays: 22, totalWorkDays: 24,
+            performance: 78,
+            daysLeft: 42,
+            weeklyTasks: [3, 4, 2, 5, 3, 1],
+            weeklyHours: [7, 8, 6, 9, 7, 4],
+            perfTrend: [62, 68, 71, 75, 74, 78],
+            skillGrowthStart: [40, 30, 45, 60, 55],
+            skillGrowthCurrent: [85, 68, 74, 90, 80],
+            presentDaysList: [1, 2, 3, 4, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20],
+            absentDaysList: [5, 6, 11, 12, 13]
+          },
+          {
+            email: 'priya.sharma@company.com',
+            password: 'priya123',
+            firstName: 'Priya',
+            lastName: 'Sharma',
+            initials: 'PS',
+            role: 'Backend Intern',
+            batch: 'Batch 2026',
+            location: 'Mumbai, MH',
+            phone: '+91 99887 65432',
+            college: 'IIT Bombay',
+            department: 'Information Technology',
+            bio: 'Backend enthusiast specializing in Python and databases. Love building scalable APIs.',
+            skills: ['Python', 'Django', 'PostgreSQL', 'Docker'],
+            skillLevels: { 'Python': 90, 'Django': 75, 'SQL': 82, 'Communication': 70 },
+            tasksDone: 22, totalTasks: 28,
+            attendance: 96, presentDays: 23, totalWorkDays: 24,
+            performance: 85,
+            daysLeft: 38,
+            weeklyTasks: [4, 5, 3, 4, 4, 2],
+            weeklyHours: [8, 9, 7, 8, 8, 5],
+            perfTrend: [65, 72, 76, 80, 83, 85],
+            skillGrowthStart: [50, 35, 40, 50, 45],
+            skillGrowthCurrent: [90, 75, 82, 70, 78],
+            presentDaysList: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21],
+            absentDaysList: [6]
+          },
+          {
+            email: 'rahul.kumar@company.com',
+            password: 'rahul123',
+            firstName: 'Rahul',
+            lastName: 'Kumar',
+            initials: 'RK',
+            role: 'Data Science Intern',
+            batch: 'Batch 2026',
+            location: 'Bangalore, KA',
+            phone: '+91 97654 32109',
+            college: 'IIIT Bangalore',
+            department: 'Data Science',
+            bio: 'Aspiring data scientist with a strong foundation in ML and statistical analysis.',
+            skills: ['Python', 'TensorFlow', 'Pandas', 'Tableau'],
+            skillLevels: { 'Python': 88, 'Machine Learning': 72, 'Data Viz': 80, 'Communication': 65 },
+            tasksDone: 15, totalTasks: 22,
+            attendance: 88, presentDays: 21, totalWorkDays: 24,
+            performance: 72,
+            daysLeft: 50,
+            weeklyTasks: [2, 3, 3, 4, 2, 1],
+            weeklyHours: [6, 7, 8, 7, 6, 3],
+            perfTrend: [50, 55, 60, 65, 68, 72],
+            skillGrowthStart: [45, 25, 35, 40, 30],
+            skillGrowthCurrent: [88, 72, 80, 65, 70],
+            presentDaysList: [1, 2, 3, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20],
+            absentDaysList: [4, 5, 11, 12, 13]
+          },
+          {
+            email: 'sneha.patel@company.com',
+            password: 'sneha123',
+            firstName: 'Sneha',
+            lastName: 'Patel',
+            initials: 'SP',
+            role: 'UI/UX Intern',
+            batch: 'Batch 2026',
+            location: 'Ahmedabad, GJ',
+            phone: '+91 96543 21098',
+            college: 'NID Ahmedabad',
+            department: 'Design',
+            bio: 'Creative UI/UX designer passionate about user-centered design and prototyping.',
+            skills: ['Figma', 'Adobe XD', 'CSS', 'Prototyping'],
+            skillLevels: { 'Figma': 92, 'CSS': 78, 'Prototyping': 85, 'Communication': 88 },
+            tasksDone: 20, totalTasks: 24,
+            attendance: 95, presentDays: 23, totalWorkDays: 24,
+            performance: 88,
+            daysLeft: 35,
+            weeklyTasks: [4, 4, 3, 5, 3, 1],
+            weeklyHours: [7, 8, 7, 9, 8, 4],
+            perfTrend: [70, 75, 78, 82, 85, 88],
+            skillGrowthStart: [55, 40, 50, 60, 45],
+            skillGrowthCurrent: [92, 78, 85, 88, 82],
+            presentDaysList: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20],
+            absentDaysList: [6]
+          },
+          {
+            email: 'vikram.singh@company.com',
+            password: 'vikram123',
+            firstName: 'Vikram',
+            lastName: 'Singh',
+            initials: 'VS',
+            role: 'DevOps Intern',
+            batch: 'Batch 2026',
+            location: 'Delhi, DL',
+            phone: '+91 95432 10987',
+            college: 'DTU Delhi',
+            department: 'Computer Engineering',
+            bio: 'Cloud and DevOps enthusiast. Love automating infrastructure and CI/CD pipelines.',
+            skills: ['AWS', 'Docker', 'Kubernetes', 'Jenkins'],
+            skillLevels: { 'AWS': 70, 'Docker': 82, 'CI/CD': 75, 'Communication': 60 },
+            tasksDone: 14, totalTasks: 20,
+            attendance: 85, presentDays: 20, totalWorkDays: 24,
+            performance: 70,
+            daysLeft: 55,
+            weeklyTasks: [2, 3, 2, 3, 3, 1],
+            weeklyHours: [6, 7, 5, 8, 7, 3],
+            perfTrend: [48, 52, 58, 63, 66, 70],
+            skillGrowthStart: [30, 40, 35, 30, 25],
+            skillGrowthCurrent: [70, 82, 75, 60, 65],
+            presentDaysList: [1, 2, 3, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20],
+            absentDaysList: [4, 5, 10, 11, 12, 13]
+          },
+          {
+            email: 'ananya.nair@company.com',
+            password: 'ananya123',
+            firstName: 'Ananya',
+            lastName: 'Nair',
+            initials: 'AN',
+            role: 'QA Intern',
+            batch: 'Batch 2026',
+            location: 'Kochi, KL',
+            phone: '+91 94321 09876',
+            college: 'CUSAT Kochi',
+            department: 'Computer Science',
+            bio: 'Detail-oriented QA engineer with expertise in manual and automated testing strategies.',
+            skills: ['Selenium', 'JUnit', 'Postman', 'Cypress'],
+            skillLevels: { 'Selenium': 80, 'API Testing': 85, 'Automation': 72, 'Communication': 78 },
+            tasksDone: 19, totalTasks: 23,
+            attendance: 93, presentDays: 22, totalWorkDays: 24,
+            performance: 82,
+            daysLeft: 40,
+            weeklyTasks: [3, 4, 3, 5, 3, 1],
+            weeklyHours: [7, 8, 7, 8, 7, 4],
+            perfTrend: [58, 64, 69, 74, 78, 82],
+            skillGrowthStart: [35, 40, 30, 50, 40],
+            skillGrowthCurrent: [80, 85, 72, 78, 75],
+            presentDaysList: [1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20],
+            absentDaysList: [5, 12, 13]
+          },
+          {
+            email: 'karthik.m@company.com',
+            password: 'karthik123',
+            firstName: 'Karthik',
+            lastName: 'M',
+            initials: 'KM',
+            role: 'Mobile Dev Intern',
+            batch: 'Batch 2026',
+            location: 'Hyderabad, TS',
+            phone: '+91 93210 98765',
+            college: 'JNTU Hyderabad',
+            department: 'Electronics & Communication',
+            bio: 'Mobile app developer building cross-platform apps with Flutter and React Native.',
+            skills: ['Flutter', 'React Native', 'Firebase', 'Dart'],
+            skillLevels: { 'Flutter': 86, 'React Native': 70, 'Firebase': 78, 'Communication': 72 },
+            tasksDone: 16, totalTasks: 21,
+            attendance: 90, presentDays: 21, totalWorkDays: 24,
+            performance: 76,
+            daysLeft: 45,
+            weeklyTasks: [3, 3, 2, 4, 3, 1],
+            weeklyHours: [7, 7, 6, 8, 7, 3],
+            perfTrend: [55, 60, 64, 68, 72, 76],
+            skillGrowthStart: [40, 30, 35, 45, 35],
+            skillGrowthCurrent: [86, 70, 78, 72, 68],
+            presentDaysList: [1, 2, 3, 4, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20],
+            absentDaysList: [5, 11, 12, 13]
+          },
+          {
+            email: 'divya.reddy@company.com',
+            password: 'divya123',
+            firstName: 'Divya',
+            lastName: 'Reddy',
+            initials: 'DR',
+            role: 'Full Stack Intern',
+            batch: 'Batch 2026',
+            location: 'Pune, MH',
+            phone: '+91 92109 87654',
+            college: 'MIT Pune',
+            department: 'Computer Science',
+            bio: 'Full stack developer who loves building end-to-end web applications with modern tools.',
+            skills: ['React', 'Express', 'MongoDB', 'TypeScript'],
+            skillLevels: { 'React': 82, 'Express.js': 76, 'MongoDB': 80, 'Communication': 84 },
+            tasksDone: 21, totalTasks: 26,
+            attendance: 94, presentDays: 23, totalWorkDays: 24,
+            performance: 84,
+            daysLeft: 36,
+            weeklyTasks: [4, 4, 3, 5, 4, 1],
+            weeklyHours: [8, 8, 7, 9, 8, 4],
+            perfTrend: [60, 66, 72, 76, 80, 84],
+            skillGrowthStart: [38, 32, 40, 55, 42],
+            skillGrowthCurrent: [82, 76, 80, 84, 78],
+            presentDaysList: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20],
+            absentDaysList: [6]
+          }
+        ];
+
+        /* ─── ADMIN CREDENTIAL ─── */
+        const ADMIN_CRED = { email: 'admin@company.com', password: 'admin123', redirect: 'admin.html' };
+
+        function switchRole(role) {
+          currentRole = role;
+          const iBtn = document.getElementById('internBtn');
+          const aBtn = document.getElementById('adminBtn');
+          const loginBtn = document.getElementById('loginBtn');
+          const title = document.getElementById('roleTitle');
+          const sub = document.getElementById('roleSub');
+          const err = document.getElementById('errorMsg');
+
+          iBtn.classList.toggle('active', role === 'intern');
+          aBtn.classList.toggle('active', role === 'admin');
+          err.style.display = 'none';
+
+          if (role === 'intern') {
+            loginBtn.className = 'btn-login intern-btn';
+            title.textContent = 'Welcome back, Intern';
+            sub.textContent = 'Sign in to track your progress and tasks';
+
+          } else {
+            loginBtn.className = 'btn-login admin-btn';
+            title.textContent = 'Admin Portal';
+            sub.textContent = 'Manage interns, track performance & attendance';
+            ;
+          }
+        }
+
+        function handleLogin() {
+          const email = document.getElementById('emailInput').value.trim().toLowerCase();
+          const pass = document.getElementById('passInput').value.trim();
+          const err = document.getElementById('errorMsg');
+          const btnText = document.getElementById('btnText');
+          const dots = document.getElementById('loadingDots');
+
+          err.style.display = 'none';
+          btnText.style.display = 'none';
+          dots.style.display = 'flex';
+
+          setTimeout(() => {
+            dots.style.display = 'none';
+            btnText.style.display = 'block';
+
+            if (currentRole === 'admin') {
+              // Admin login — single credential
+              if (email === ADMIN_CRED.email && pass === ADMIN_CRED.password) {
+                sessionStorage.setItem('loggedInRole', 'admin');
+                window.location.href = ADMIN_CRED.redirect;
+              } else {
+                showError();
+              }
+            } else {
+              // Intern login — check against all interns
+              const intern = INTERNS.find(i => i.email.toLowerCase() === email && i.password === pass);
+              if (intern) {
+                // Store intern data in session so intern.html can read it
+                sessionStorage.setItem('loggedInRole', 'intern');
+                sessionStorage.setItem('loggedInIntern', JSON.stringify(intern));
+                window.location.href = 'intern.html';
+              } else {
+                showError();
+              }
+            }
+          }, 1200);
+        }
+
+        function showError() {
+          const err = document.getElementById('errorMsg');
+          err.style.display = 'block';
+          document.querySelector('.card').style.animation = 'shake 0.4s ease';
+          setTimeout(() => document.querySelector('.card').style.animation = '', 400);
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+
+        const style = document.createElement('style');
+        style.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}`;
+        document.head.appendChild(style);
+      </script>
+</body>
+
+</html>
